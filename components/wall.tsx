@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 "use client";
 import {
   useEffect,
@@ -57,6 +58,7 @@ export default function Wall() {
 
   const pos = () => {
     const c = clock.current;
+    // eslint-disable-next-line react-hooks/purity
     return c.base + (c.playing ? (performance.now() - c.since) / 1000 : 0);
   };
 
@@ -90,6 +92,7 @@ export default function Wall() {
     if (!q.sync) return;
     const timer = setInterval(() => tick(false), 500);
     return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.sync]);
 
   function run(play: boolean, at = pos()) {

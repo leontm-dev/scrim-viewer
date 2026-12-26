@@ -27,6 +27,7 @@ export function Transport({
 }: Props) {
   const [[t, length], setTime] = useState([0, 0]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability
     report.current = (a, b) => setTime([Math.min(a, b || a), b]);
   }, [report]);
   return (

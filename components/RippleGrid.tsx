@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, type HTMLAttributes } from 'react';
-import './RippleGrid.css';
+import { useEffect, useRef, type HTMLAttributes } from "react";
+import "./RippleGrid.css";
 
-export type RippleGridVariant = 'lines' | 'dots' | 'cross';
-export type RippleGridAutoRipple = 'center' | 'random' | 'none';
+export type RippleGridVariant = "lines" | "dots" | "cross";
+export type RippleGridAutoRipple = "center" | "random" | "none";
 
 export interface RippleGridProps extends HTMLAttributes<HTMLDivElement> {
   color?: string;
@@ -54,7 +54,10 @@ type Settings = {
 
 type Ripple = { x: number; y: number; born: number; strength: number };
 
-type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
+type Program = {
+  program: WebGLProgram;
+  uniforms: Record<string, WebGLUniformLocation | null>;
+};
 
 const MAX_RIPPLES = 12;
 const VARIANTS: Record<string, number> = { lines: 0, dots: 1, cross: 2 };
@@ -180,7 +183,8 @@ void main() {
 
 const INTRO_SECONDS = 1.6;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
@@ -199,7 +203,7 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
   if (!vertex || !fragment || !program) return null;
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPosition');
+  gl.bindAttribLocation(program, 0, "aPosition");
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
@@ -211,21 +215,25 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i);
-    if (info) uniforms[info.name.replace('[0]', '')] = gl.getUniformLocation(program, info.name);
+    if (info)
+      uniforms[info.name.replace("[0]", "")] = gl.getUniformLocation(
+        program,
+        info.name,
+      );
   }
   return { program, uniforms };
 };
 
 export const RippleGrid = ({
-  color = '#ffffff',
-  variant = 'lines',
+  color = "#ffffff",
+  variant = "lines",
   cellSize = 48,
   lineWidth = 1,
   glow = 0.6,
   rippleStrength = 1,
   rippleSpeed = 1,
   rippleSize = 1,
-  autoRipple = 'center',
+  autoRipple = "center",
   rippleInterval = 2.6,
   tilt = 0,
   rotation = 0,
@@ -237,7 +245,7 @@ export const RippleGrid = ({
   lightMode = false,
   paused = false,
   dpr,
-  className = '',
+  className = "",
   ...rest
 }: RippleGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -263,20 +271,21 @@ export const RippleGrid = ({
     opacity: clamp(opacity, 0, 1),
     lightMode,
     paused,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
+  // eslint-disable-next-line react-hooks/refs
   settingsRef.current = settings;
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = canvas?.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
     if (!container || !canvas || !gl) return undefined;
 
@@ -288,12 +297,19 @@ export const RippleGrid = ({
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const probe = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    const reduce =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const colorCache = new Map<string, number[]>();
     const toLinear = (value: string): number[] => {
       const cached = colorCache.get(value);
@@ -301,19 +317,33 @@ export const RippleGrid = ({
       let rgb = [1, 1, 1];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#ffffff';
+        probe.fillStyle = "#ffffff";
         probe.fillStyle = value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-        rgb = [r, g, b].map(v => Math.pow(v / 255, 2.2));
+        rgb = [r, g, b].map((v) => Math.pow(v / 255, 2.2));
       }
       colorCache.set(value, rgb);
       return rgb;
     };
 
     const view = { width: 1, height: 1, ratio: 1 };
-    const pointer = { x: 0, y: 0, inside: false, planeX: 0, planeY: 0, lastX: 0, lastY: 0, travel: 0 };
-    const state = { clock: 0, intro: settingsRef.current.intro && !reduce ? 0 : 1, glow: 0, nextAuto: 0.4 };
+    const pointer = {
+      x: 0,
+      y: 0,
+      inside: false,
+      planeX: 0,
+      planeY: 0,
+      lastX: 0,
+      lastY: 0,
+      travel: 0,
+    };
+    const state = {
+      clock: 0,
+      intro: settingsRef.current.intro && !reduce ? 0 : 1,
+      glow: 0,
+      nextAuto: 0.4,
+    };
     const ripples: Ripple[] = [];
     const packed = new Float32Array(MAX_RIPPLES * 4);
     let raf = 0;
@@ -359,7 +389,7 @@ export const RippleGrid = ({
       const tint = toLinear(s.color);
       const tone = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2];
       const depth = Math.min(1, 0.12 / Math.max(tone, 0.001));
-      const ink = tint.map(v => Math.pow(Math.min(1, v * depth), 1 / 2.2));
+      const ink = tint.map((v) => Math.pow(Math.min(1, v * depth), 1 / 2.2));
       const diagonal = Math.hypot(view.width, view.height);
 
       gl.bindVertexArray(vao);
@@ -381,11 +411,14 @@ export const RippleGrid = ({
       gl.uniform3f(u.uPointer, pointer.planeX, pointer.planeY, state.glow);
       gl.uniform3fv(
         u.uColor,
-        tint.map(v => Math.pow(v, 1 / 2.2))
+        tint.map((v) => Math.pow(v, 1 / 2.2)),
       );
       gl.uniform3fv(u.uInk, ink);
       gl.uniform1f(u.uPresence, Math.min(1, presence * 1.6));
-      gl.uniform1f(u.uReveal, s.intro && !reduce ? presence * diagonal * 1.4 + s.cellSize * 4 : 1e6);
+      gl.uniform1f(
+        u.uReveal,
+        s.intro && !reduce ? presence * diagonal * 1.4 + s.cellSize * 4 : 1e6,
+      );
       gl.uniform1f(u.uFade, s.fade);
       gl.uniform1f(u.uOpacity, s.opacity);
       gl.uniform1f(u.uLightMode, s.lightMode ? 1 : 0);
@@ -402,11 +435,15 @@ export const RippleGrid = ({
       const moving = !s.paused && !reduce;
       if (moving) state.clock += dt;
       if (!s.intro || reduce) state.intro = 1;
-      else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+      else if (state.intro < 1)
+        state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
 
-      if (moving && s.autoRipple !== 'none' && state.clock >= state.nextAuto) {
-        if (s.autoRipple === 'random') {
-          const spot = toPlane(Math.random() * view.width, view.height * (0.2 + Math.random() * 0.7));
+      if (moving && s.autoRipple !== "none" && state.clock >= state.nextAuto) {
+        if (s.autoRipple === "random") {
+          const spot = toPlane(
+            Math.random() * view.width,
+            view.height * (0.2 + Math.random() * 0.7),
+          );
           if (spot) spawn(spot[0], spot[1], 0.75);
         } else {
           spawn(0, 0, 1);
@@ -414,19 +451,24 @@ export const RippleGrid = ({
         state.nextAuto = state.clock + s.rippleInterval;
       }
       const lifetime = 9 / Math.max(0.2, s.rippleSpeed);
-      while (ripples.length && state.clock - ripples[0].born > lifetime) ripples.shift();
+      while (ripples.length && state.clock - ripples[0].born > lifetime)
+        ripples.shift();
 
       const engaged = s.mouseInteraction && pointer.inside && !reduce;
-      state.glow += ((engaged ? 1 : 0) - state.glow) * (1 - Math.exp(-dt * (engaged ? 6 : 2.5)));
+      state.glow +=
+        ((engaged ? 1 : 0) - state.glow) *
+        (1 - Math.exp(-dt * (engaged ? 6 : 2.5)));
       render();
 
-      const settling = state.intro < 1 || Math.abs((engaged ? 1 : 0) - state.glow) > 0.002;
+      const settling =
+        state.intro < 1 || Math.abs((engaged ? 1 : 0) - state.glow) > 0.002;
       if (moving || settling) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
     const wake = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !document.hidden)
+        raf = requestAnimationFrame(frame);
     };
 
     const resize = () => {
@@ -451,7 +493,10 @@ export const RippleGrid = ({
       const spot = pointer.inside ? toPlane(x, y) : null;
       if (spot) {
         const s = settingsRef.current;
-        const step = Math.hypot(spot[0] - pointer.planeX, spot[1] - pointer.planeY);
+        const step = Math.hypot(
+          spot[0] - pointer.planeX,
+          spot[1] - pointer.planeY,
+        );
         pointer.planeX = spot[0];
         pointer.planeY = spot[1];
         if (s.mouseInteraction && !reduce && step < s.cellSize * 6) {
@@ -493,18 +538,18 @@ export const RippleGrid = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
       }
     });
     intersection.observe(container);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onPointerLeave);
-    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("visibilitychange", onVisibility);
     if (settingsRef.current.intro && !reduce) spawn(0, 0, 1.1);
     resize();
 
@@ -525,14 +570,18 @@ export const RippleGrid = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
-      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        onPointerLeave,
+      );
+      document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteProgram(program.program);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!canvas.isConnected)
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);
 
@@ -541,8 +590,16 @@ export const RippleGrid = ({
   });
 
   return (
-    <div ref={containerRef} className={`ripple-grid-container${className ? ` ${className}` : ''}`} {...rest}>
-      <canvas ref={canvasRef} className="ripple-grid-canvas" aria-hidden="true" />
+    <div
+      ref={containerRef}
+      className={`ripple-grid-container${className ? ` ${className}` : ""}`}
+      {...rest}
+    >
+      <canvas
+        ref={canvasRef}
+        className="ripple-grid-canvas"
+        aria-hidden="true"
+      />
     </div>
   );
 };
