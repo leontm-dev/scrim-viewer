@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scrim Viewer
 
-## Getting Started
+View scrims with multiple POVs synchronously controlled in your browser of choice. Easy setup and local no-account and no-premium deliver great performance.
+
+## Goals and visions
+
+This project should stay fun, completely free and human nature. It should never contain ads, any kind of subscriptions or any kind of "boomer-ai-driven-design" (if you get me). I want it to be performant and friendly :)
+
+## AI-Usage
+
+This project was initially developed with the help of Claude Sonnet 5.6 (free) with the High setting enable in the claude.ai web-interface. It is a test to get more into agentic development and software creation but is mainly used to keep the performance of the website up to the standard I want it to have. In the future project decisions are made by humans, commits are developed and filled by humans and UI is also made with humans. Only the performance aspect will involve AI.
+
+## Development
+
+### Getting Started
 
 First, run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
 bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
