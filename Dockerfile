@@ -30,7 +30,7 @@ WORKDIR /app
 # ENV NEXT_TELEMETRY_DISABLED=1
 
 ENV NODE_ENV=production \
-    PORT=4000 \
+    PORT=2007 \
     HOSTNAME="0.0.0.0"
 
 RUN groupadd --system --gid 1001 nodejs && \
@@ -45,6 +45,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
 
-EXPOSE 4000
+EXPOSE 2007
 
 CMD ["bun", "./server.js"]
