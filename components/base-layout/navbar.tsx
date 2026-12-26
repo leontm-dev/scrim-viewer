@@ -9,7 +9,7 @@ export function Navbar() {
     <nav className="w-full p-2 flex flex-row justify-between gap-4 items-center">
       <ScrimViewerLogo />
       <div className="flex flex-row items-center gap-2">
-        <Link href={""}>
+        <Link href={"https://github.com/leontm-dev/scrim-viewer"}>
           <Button variant={"link"}>
             <HugeiconsIcon icon={Star} />
           </Button>
