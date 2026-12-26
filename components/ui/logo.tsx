@@ -1,22 +1,12 @@
 import * as React from "react";
 
 export interface ScrimViewerLogoProps extends React.SVGProps<SVGSVGElement> {
-  /** Width and height of the icon mark in pixels (or any CSS unit). */
   size?: number | string;
-  /** Primary play triangle color (default: esports crimson). */
   primaryColor?: string;
-  /** Secondary synced play triangle color (default: electric indigo). */
   secondaryColor?: string;
-  /** Renders both triangles using `currentColor` for single-tone UIs. */
   monochrome?: boolean;
-  /** Optional accessibility label. */
   title?: string;
 }
-
-/**
- * Minimalist Scrim-Viewer brand mark symbolizing synchronized dual YouTube
- * playback for esports teams.
- */
 export function ScrimViewerLogo({
   size = 48,
   primaryColor = "#FF334B",
