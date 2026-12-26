@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     optimizeCss: true,
     agentUpgrade: false,
   },
+  output: "standalone",
 };
 
 export default nextConfig;
