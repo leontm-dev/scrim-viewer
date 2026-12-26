@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     "Local, shareable and unsaved session easy for quick setup and fast usage.",
 };
-export default async function LocalPage_Server() {
+export default function LocalPage_Client() {
   return (
     <Suspense>
       <Wall />
