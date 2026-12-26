@@ -1,5 +1,7 @@
 FROM oven/bun:1 AS base
 
+org.opencontainers.image.source = "https://github.com/leontm-dev/scrim-viewer"
+
 WORKDIR /app
 
 # Install dependencies with bun
